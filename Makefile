@@ -1,13 +1,12 @@
 generate:
-	python3 generate_fonts_catalog.py
+	uv run python scriptorium.py
 
 compile-fonts: generate
-	typst compile ./fonts_check.typ
 
 open:
-	okular fonts_check.pdf &
+	okular specimina/specimina.pdf &
 
 clean:
-	rm -f fonts_check.pdf fonts_check.typ
+	rm -f specimina/specimina.pdf specimina/specimina.typ
 
 .PHONY: generate compile-fonts open clean

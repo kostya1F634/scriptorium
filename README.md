@@ -1,145 +1,151 @@
-# Каталог шрифтов Typst
+# Typst Font Catalog
 
-Автоматический генератор каталога всех доступных шрифтов в системе Typst с подробными образцами текста.
+Automatic generator of a PDF catalog for every font available to Typst. Each font is rendered with the same set of samples so you can compare styles, glyph coverage, and overall texture.
 
-## 📋 Описание
+## Overview
 
-Этот инструмент автоматически создает PDF-каталог со всеми шрифтами, установленными в вашей системе и доступными для Typst. Каждый шрифт демонстрируется с одинаковым набором текста, включающим:
+The tool creates a PDF catalog of all fonts visible to Typst. Each entry includes:
 
-- Русский и английский pangram-текст
-- Различные стили: жирный, курсив, жирный курсив, подчеркнутый, зачеркнутый
-- Разные размеры шрифта: 8pt, 10pt, 12pt, 14pt
-- Текст с цифрами, символами и специальными знаками
-- Математические выражения
-- Контактную информацию (телефон, email, цены)
+- Russian and English pangrams
+- Style variants: bold, italic, bold-italic, underline, strikethrough
+- Size samples: 8pt, 10pt, 12pt, 14pt
+- Practical text blocks with numbers, punctuation, and contacts
+- Symbols and math-friendly glyphs
 
-## 🚀 Использование
-
-### Быстрый старт
+## Quick Start
 
 ```bash
-# Генерация и компиляция каталога
+# Generate and compile the catalog
 make compile-fonts
 
-# Открытие PDF в Okular
-make open-fonts
+# Open the PDF in Okular
+make open
 ```
 
-### Пошаговое использование
+## Step-by-Step Usage
 
-1. **Генерация Typst файла**:
+1. **Generate and compile**:
    ```bash
    make generate
-   # или
-   python3 generate_fonts_catalog.py
+   # or
+   uv run python scriptorium.py
    ```
-   Создает файл `fonts_check.typ` со всеми доступными шрифтами.
+   Creates `specimina/specimina.typ` and compiles `specimina/specimina.pdf`.
 
-2. **Компиляция в PDF**:
+2. **Open the PDF**:
    ```bash
-   typst compile fonts_check.typ
+   make open
    ```
-   Создает `fonts_check.pdf` (~8-9 МБ).
+   Opens `specimina/specimina.pdf` in Okular.
 
-3. **Полная пересборка**:
+3. **Full rebuild**:
    ```bash
+   make clean
    make compile-fonts
    ```
-   Автоматически выполняет генерацию и компиляцию.
+   Regenerates the catalog and recompiles the PDF.
 
-### Настройка языков
+## Language Options
 
-Скрипт генерации поддерживает выбор языка интерфейса и языков для тестовых образцов:
-
-```bash
-# Русский интерфейс, тесты на русском и английском (по умолчанию)
-python3 generate_fonts_catalog.py
-
-# Английский интерфейс, тесты на обоих языках
-python3 generate_fonts_catalog.py --ui-lang en
-
-# Только русские тесты
-python3 generate_fonts_catalog.py --test-langs ru
-
-# Только английские тесты
-python3 generate_fonts_catalog.py --test-langs en
-
-# Полностью английский каталог
-python3 generate_fonts_catalog.py --ui-lang en --test-langs en
-
-# Справка по всем опциям
-python3 generate_fonts_catalog.py --help
-```
-
-**Доступные опции:**
-- `--ui-lang {ru,en}` - язык интерфейса (заголовки, описания)
-- `--test-langs {ru,en} ...` - языки для тестовых образцов (можно указать несколько)
-- `-o, --output FILE` - имя выходного файла (по умолчанию: fonts_check.typ)
-
-### Из корневой директории проекта
+The generator supports choosing the UI language and the sample languages:
 
 ```bash
-# Из /home/kostya/my/write/term_paper/
-make compile-fonts
-make open-fonts
+# Russian UI, Russian + English samples (default)
+uv run python scriptorium.py
+
+# English UI, Russian + English samples
+uv run python scriptorium.py --ui-lang en
+
+# Only Russian samples
+uv run python scriptorium.py --test-langs ru
+
+# Only English samples
+uv run python scriptorium.py --test-langs en
+
+# Fully English catalog
+uv run python scriptorium.py --ui-lang en --test-langs en
+
+# Full help
+uv run python scriptorium.py --help
 ```
 
-## 📁 Структура файлов
+**Options:**
+- `--ui-lang {ru,en}` - UI language (titles, descriptions)
+- `--test-langs {ru,en} ...` - sample languages (one or more)
+- `-o, --output FILE` - output name (default: `specimina/specimina.typ`)
+
+## Project Layout
 
 ```
-fonts_test/
-├── README.md                      # Этот файл
-├── generate_fonts_catalog.py     # Скрипт генерации каталога
-├── Makefile                       # Команды для сборки
-├── fonts_check.typ               # Сгенерированный Typst файл (автоматически)
-└── fonts_check.pdf               # Скомпилированный каталог (автоматически)
+scriptorium/
+├── README.md                      # This file
+├── scriptorium.py                 # CLI entrypoint
+├── src/
+│   ├── app_runner.py              # App orchestration
+│   ├── cli_options.py             # CLI parsing and defaults
+│   ├── console_io.py              # Console output and errors
+│   ├── file_storage.py            # JSON and output file helpers
+│   ├── project_settings.py        # Paths and constants
+│   ├── manuscripts_repo.py        # Manuscripts + language packs
+│   └── typst_renderer.py          # Typst rendering + compile
+├── manuscripts/                   # Language snippets
+│   ├── ru/
+│   │   ├── ui.json
+│   │   └── samples.json
+│   └── en/
+│       ├── ui.json
+│       └── samples.json
+├── Makefile                       # Build convenience
+├── specimina/                     # Generated outputs
+│   ├── specimina.typ              # Generated Typst (auto)
+│   └── specimina.pdf              # Compiled catalog (auto)
 ```
 
-## 🛠 Требования
+## Requirements
 
-- **Python 3.6+** - для запуска скрипта генерации
-- **Typst** - для компиляции документа
-- **Okular** (опционально) - для просмотра PDF
+- **Python 3.6+** - generator runtime
+- **Typst** - document compilation
+- **uv** - running and managing dependencies
+- **Okular** (optional) - PDF viewer
 
-Проверка установки:
+Verify installation:
 ```bash
 python3 --version
 typst --version
+uv --version
 ```
 
-## 📝 Доступные команды
+## Available Commands
 
-| Команда | Описание |
-|---------|----------|
-| `make generate` | Генерирует fonts_check.typ из списка шрифтов |
-| `make compile-fonts` | Генерирует и компилирует каталог в PDF |
-| `make open` | Открывает PDF в Okular |
-| `make clean` | Удаляет сгенерированные файлы |
+| Command | Description |
+|---------|-------------|
+| `make generate` | Generates `specimina/specimina.typ` and compiles `specimina/specimina.pdf` |
+| `make compile-fonts` | Same as `make generate` |
+| `make open` | Opens the PDF in Okular |
+| `make clean` | Removes generated files |
 
-## 🔍 Что включено в образцы шрифтов
+## What the Samples Include
 
-Для каждого шрифта демонстрируется:
-
-### Базовый текст
+### Base Text
 ```
 Съешь ещё этих мягких французских булок, да выпей чаю.
 The quick brown fox jumps over the lazy dog.
 ```
 
-### Стили текста
-- **Жирный текст (Bold)** / **Bold text**
-- *Курсив (Italic)* / *Italic text*
-- ***Жирный курсив (Bold Italic)*** / ***Bold Italic text***
-- <u>Подчеркнутый (Underlined)</u> / <u>Underlined text</u>
-- ~~Зачеркнутый (Strikethrough)~~ / ~~Strikethrough text~~
+### Styles
+- **Bold**
+- *Italic*
+- ***Bold Italic***
+- <u>Underlined</u>
+- ~~Strikethrough~~
 
-### Размеры шрифта
-- Мелкий текст (Small 8pt)
-- Обычный текст (Normal 10pt)
-- Крупный текст (Large 12pt)
-- Заголовок (Heading 14pt)
+### Sizes
+- Small (8pt)
+- Normal (10pt)
+- Large (12pt)
+- Heading (14pt)
 
-### Практические примеры
+### Practical Text
 ```
 Цена товара: 1234.56 руб. (скидка 15%)
 Телефон: +7-900-123-45-67
@@ -150,13 +156,7 @@ Phone: +1-800-123-4567
 Contact: support@example.com
 ```
 
-### Математика
-- x² + y² = r²
-- E = mc²
-- Σ(i=1 to n) i = n(n+1)/2
-- ∫₀^∞ e^(-x²) dx = √π/2
-
-### Символы
+### Symbols
 ```
 0123456789
 + - × ÷ = ≠ ≈ ± ∞ √ ∑ ∫
@@ -165,117 +165,50 @@ Contact: support@example.com
 « » " " ' '
 ```
 
-## 🎨 Формат каталога
+## How It Works
 
-Каталог включает:
+1. **scriptorium.py / src/app_runner.py**:
+   - Reads `manuscripts/<lang>/ui.json` and `manuscripts/<lang>/samples.json`
+   - Calls `typst fonts` to collect available fonts
+   - Builds Typst content (title page, outline, `font-sample()` function)
+   - Writes `specimina/specimina.typ` and compiles `specimina/specimina.pdf` via `typst compile`
 
-1. **Титульная страница**
-   - Название каталога
-   - Дата и время генерации
-   - Общее количество шрифтов
+2. **Typst compilation (Python-driven)**:
+   - Runs from `src/typst_renderer.py`
+   - Compiles the generated `.typ` into `specimina/specimina.pdf`
 
-2. **Содержание**
-   - Автоматическое оглавление со всеми шрифтами
-   - Нумерация страниц
+## Notes
 
-3. **Образцы шрифтов**
-   - Каждый шрифт в отдельном блоке
-   - Название шрифта выделено жирным
-   - Единообразные тестовые образцы
+- **Variable fonts**: Some fonts may be partially supported by Typst. This does not block generation.
+- **Compile time**: Large font sets can take 10-30 seconds to compile.
+- **Auto refresh**: Each run refreshes the font list.
 
-## ⚙️ Как работает
+## Refreshing the Catalog
 
-1. **generate_fonts_catalog.py**:
-   - Выполняет команду `typst fonts` для получения списка шрифтов
-   - Генерирует Typst код с титульной страницей, содержанием и функцией `font-sample()`
-   - Для каждого шрифта создает вызов `#font-sample("Font Name")`
-   - Сохраняет результат в `fonts_check.typ`
-
-2. **Typst компиляция**:
-   - Читает сгенерированный `.typ` файл
-   - Применяет каждый шрифт к образцам текста
-   - Создает PDF с визуализацией всех шрифтов
-
-## 📊 Статистика
-
-При успешной генерации вы увидите:
-
-```
-Получение списка шрифтов Typst...
-Найдено шрифтов: 321
-Генерация каталога...
-✓ Каталог создан: fonts_check.typ
-  Путь: /home/kostya/my/write/term_paper/fonts_test/fonts_check.typ
-  Строк: 1099
-  Размер: 21495 байт
-```
-
-Результирующий PDF: **~8.7 МБ** (зависит от количества шрифтов)
-
-## ⚠️ Примечания
-
-- **Variable fonts warning**: Некоторые шрифты (например, Adwaita Sans) являются variable fonts, которые пока не полностью поддерживаются Typst. Это не критично и не мешает генерации каталога.
-
-- **Время компиляции**: Компиляция каталога с 321 шрифтом может занять 10-30 секунд в зависимости от мощности системы.
-
-- **Автоматическое обновление**: При каждом запуске `make compile-fonts` список шрифтов обновляется автоматически, отражая текущее состояние системы.
-
-## 🔄 Обновление каталога
-
-Если вы установили новые шрифты в систему:
+After installing new fonts:
 
 ```bash
-# Пересоздать каталог с новыми шрифтами
 make clean
 make compile-fonts
 ```
 
-## 📖 Примеры использования
+## Troubleshooting
 
-### Выбор шрифта для документа
-
-1. Откройте каталог: `make open`
-2. Просмотрите образцы и найдите подходящий шрифт
-3. Используйте в своем документе:
-   ```typst
-   #set text(font: "New Computer Modern Sans")
-   ```
-
-### Сравнение похожих шрифтов
-
-Используйте содержание для быстрого перехода между похожими семействами шрифтов (например, все CMU шрифты находятся рядом).
-
-### Проверка поддержки символов
-
-Посмотрите, как конкретный шрифт отображает математические символы, кириллицу или специальные знаки.
-
-## 🐛 Устранение проблем
-
-**Проблема**: `typst: command not found`
+**Problem**: `typst: command not found`
 ```bash
-# Решение: Установите Typst
+# Install Typst:
 # https://github.com/typst/typst
 ```
 
-**Проблема**: Скрипт не находит шрифты
+**Problem**: Typst compilation error
 ```bash
-# Проверьте, что typst видит шрифты:
-typst fonts
-```
-
-**Проблема**: Ошибка компиляции Typst
-```bash
-# Попробуйте пересоздать файл:
+# Regenerate the file:
 make clean
 make generate
-typst compile fonts_check.typ --diagnostic-format=short
+# If the issue persists, run a diagnostic compile:
+typst compile specimina/specimina.typ --diagnostic-format=short
 ```
 
-## 📄 Лицензия
+## License
 
-Этот инструмент является частью курсовой работы. Свободен для использования в образовательных целях.
-
----
-
-**Автор**: Генератор каталога шрифтов Typst
-**Последнее обновление**: 26.12.2025
+This tool is part of a coursework project and is free to use for educational purposes.
