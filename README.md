@@ -74,27 +74,77 @@ uv run python scriptorium.py --help
 - `--test-langs {ru,en} ...` - sample languages (one or more)
 - `-o, --output FILE` - output name (default: `specimina/specimina.typ`)
 
+## Sample Excerptum Configuration
+
+`excerptum.toml` controls which sample sections are included and their order. Example:
+
+```toml
+excerptum = [
+  "base",
+  "styles",
+  "sizes",
+  "practical",
+  "symbols",
+]
+```
+
+Supported sections: `base`, `styles`, `sizes`, `practical`, `symbols`.
+
+Each excerptum is stored as a JSON file under `manuscripts/<lang>/excerptum/<excerptum>.json` and must include a `label` plus the fields required by that section (for example `pangram` for `base`, or `bold/italic/...` for `styles`).
+
+## Fonts Filter Configuration
+
+`fonts.toml` lets you limit the catalog to a specific set of fonts. When `fonts` is empty, all fonts returned by `typst fonts` are used unless `fonts_re` is set.
+
+```toml
+fonts = [
+  "Fedra Sans Pro Book",
+  "IBM Plex Mono",
+]
+
+fonts_re = [
+  ".*Sans.*",
+  ".*Mono.*",
+]
+```
+
+Priority: if `fonts` has entries, `fonts_re` is ignored. If `fonts` is empty, `fonts_re` selects matching fonts.
+
 ## Project Layout
 
 ```
 scriptorium/
 ├── README.md                      # This file
+├── excerptum.toml                 # Sample section configuration
+├── fonts.toml                     # Optional font filter
 ├── scriptorium.py                 # CLI entrypoint
 ├── src/
 │   ├── app_runner.py              # App orchestration
 │   ├── cli_options.py             # CLI parsing and defaults
 │   ├── console_io.py              # Console output and errors
 │   ├── file_storage.py            # JSON and output file helpers
+│   ├── excerptum_config.py        # Sample section configuration
+│   ├── fonts_config.py            # Font filter configuration
 │   ├── project_settings.py        # Paths and constants
 │   ├── manuscripts_repo.py        # Manuscripts + language packs
 │   └── typst_renderer.py          # Typst rendering + compile
 ├── manuscripts/                   # Language snippets
 │   ├── ru/
 │   │   ├── ui.json
-│   │   └── samples.json
+│   │   └── excerptum/
+│   │       ├── base.json
+│   │       ├── styles.json
+│   │       ├── sizes.json
+│   │       ├── practical.json
+│   │       └── symbols.json
 │   └── en/
 │       ├── ui.json
-│       └── samples.json
+│       └── excerptum/
+│           ├── base.json
+│           ├── styles.json
+│           ├── sizes.json
+│           ├── practical.json
+│           └── symbols.json
 ├── Makefile                       # Build convenience
 ├── specimina/                     # Generated outputs
 │   ├── specimina.typ              # Generated Typst (auto)
@@ -125,6 +175,8 @@ uv --version
 | `make clean` | Removes generated files |
 
 ## What the Samples Include
+
+The list below reflects the default `excerptum.toml`. Toggle sections there to include or exclude them.
 
 ### Base Text
 ```
@@ -168,8 +220,10 @@ Contact: support@example.com
 ## How It Works
 
 1. **scriptorium.py / src/app_runner.py**:
-   - Reads `manuscripts/<lang>/ui.json` and `manuscripts/<lang>/samples.json`
+   - Reads `excerptum.toml` to determine which sample sections to render
+   - Loads `manuscripts/<lang>/ui.json` and `manuscripts/<lang>/excerptum/<excerptum>.json`
    - Calls `typst fonts` to collect available fonts
+   - Applies `fonts.toml` if `fonts` or `fonts_re` is provided
    - Builds Typst content (title page, outline, `font-sample()` function)
    - Writes `specimina/specimina.typ` and compiles `specimina/specimina.pdf` via `typst compile`
 
@@ -179,7 +233,7 @@ Contact: support@example.com
 
 ## Notes
 
-- **Variable fonts**: Some fonts may be partially supported by Typst. This does not block generation.
+- **Variable fonts**: Some fonts may not be fully supported by Typst. This does not block generation.
 - **Compile time**: Large font sets can take 10-30 seconds to compile.
 - **Auto refresh**: Each run refreshes the font list.
 
@@ -211,4 +265,4 @@ typst compile specimina/specimina.typ --diagnostic-format=short
 
 ## License
 
-This tool is part of a coursework project and is free to use for educational purposes.
+This tool belongs to a coursework project and is free to use for educational purposes.

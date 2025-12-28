@@ -1,0 +1,12 @@
+excerptum = [
+  # Base pangrams for quick readability checks.
+  "base",
+  # Bold/italic/underline/strikethrough samples.
+  "styles",
+  # Size scale samples for visual hierarchy.
+  "sizes",
+  # Practical text with numbers, punctuation, and contacts.
+  "practical",
+  # Digits and symbol coverage.
+  "symbols",
+]

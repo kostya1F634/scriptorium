@@ -1,8 +1,8 @@
 from src.file_storage import JsonFile
 from src.project_settings import (
-    REQUIRED_SAMPLE_KEYS,
+    EXCERPTUM_DIRNAME,
+    REQUIRED_EXCERPTUM_FIELDS,
     REQUIRED_UI_KEYS,
-    SAMPLES_FILENAME,
     UI_FILENAME,
 )
 
@@ -41,68 +41,34 @@ class UiText:
         return self._data["samples_heading"]
 
 
-class SampleText:
-    def __init__(self, data, exit_handler, path):
+class SampleExcerptum:
+    def __init__(self, data, required_fields, exit_handler, path):
         self._data = data
-        self._validate(exit_handler, path)
+        self._validate(required_fields, exit_handler, path)
 
-    def _validate(self, exit_handler, path):
-        missing = [key for key in REQUIRED_SAMPLE_KEYS if key not in self._data]
+    def _validate(self, required_fields, exit_handler, path):
+        missing = [key for key in required_fields if key not in self._data]
         if missing:
             exit_handler.because(
                 f"Ошибка: в {path} отсутствуют ключи: {', '.join(missing)}"
             )
 
-    def base_label(self):
-        return self._data["base_label"]
+    def label(self):
+        return self._data["label"]
 
-    def styles_label(self):
-        return self._data["styles_label"]
+    def value(self, key):
+        return self._data[key]
 
-    def sizes_label(self):
-        return self._data["sizes_label"]
 
-    def practical_label(self):
-        return self._data["practical_label"]
+class SampleExcerptums:
+    def __init__(self, excerptums, exit_handler):
+        self._excerptums = dict(excerptums)
+        self._exit = exit_handler
 
-    def symbols_label(self):
-        return self._data["symbols_label"]
-
-    def pangram(self):
-        return self._data["pangram"]
-
-    def bold(self):
-        return self._data["bold"]
-
-    def italic(self):
-        return self._data["italic"]
-
-    def bold_italic(self):
-        return self._data["bold_italic"]
-
-    def underlined(self):
-        return self._data["underlined"]
-
-    def strikethrough(self):
-        return self._data["strikethrough"]
-
-    def small(self):
-        return self._data["small"]
-
-    def normal(self):
-        return self._data["normal"]
-
-    def large(self):
-        return self._data["large"]
-
-    def heading(self):
-        return self._data["heading"]
-
-    def practical(self):
-        return self._data["practical"]
-
-    def symbols(self):
-        return self._data["symbols"]
+    def excerptum(self, name):
+        if name not in self._excerptums:
+            self._exit.because(f"Ошибка: неизвестная excerptum образцов: {name}")
+        return self._excerptums[name]
 
 
 class LanguagePack:
@@ -122,8 +88,9 @@ class LanguagePack:
 
 
 class Manuscripts:
-    def __init__(self, base_dir, exit_handler):
+    def __init__(self, base_dir, excerptum_names, exit_handler):
         self._base_dir = base_dir
+        self._excerptum_names = list(excerptum_names)
         self._exit = exit_handler
         self._packs = self._load()
 
@@ -131,16 +98,32 @@ class Manuscripts:
         if not self._base_dir.is_dir():
             self._exit.because(f"Ошибка: директория не найдена: {self._base_dir}")
 
+        if not self._excerptum_names:
+            self._exit.because("Ошибка: список excerptum образцов пуст.")
+
         packs = {}
         for lang_dir in sorted(self._base_dir.iterdir()):
             if not lang_dir.is_dir():
                 continue
             ui_path = lang_dir / UI_FILENAME
-            samples_path = lang_dir / SAMPLES_FILENAME
             ui_data = JsonFile(ui_path, self._exit).read()
-            samples_data = JsonFile(samples_path, self._exit).read()
             ui_text = UiText(ui_data, self._exit, ui_path)
-            sample_text = SampleText(samples_data, self._exit, samples_path)
+            excerptum_dir = lang_dir / EXCERPTUM_DIRNAME
+            if not excerptum_dir.is_dir():
+                self._exit.because(f"Ошибка: директория не найдена: {excerptum_dir}")
+            excerptums = {}
+            for excerptum_name in self._excerptum_names:
+                required_fields = REQUIRED_EXCERPTUM_FIELDS.get(excerptum_name)
+                if required_fields is None:
+                    self._exit.because(
+                        f"Ошибка: неизвестная excerptum образцов: {excerptum_name}"
+                    )
+                excerptum_path = excerptum_dir / f"{excerptum_name}.json"
+                excerptum_data = JsonFile(excerptum_path, self._exit).read()
+                excerptums[excerptum_name] = SampleExcerptum(
+                    excerptum_data, required_fields, self._exit, excerptum_path
+                )
+            sample_text = SampleExcerptums(excerptums, self._exit)
             packs[lang_dir.name] = LanguagePack(lang_dir.name, ui_text, sample_text)
 
         if not packs:

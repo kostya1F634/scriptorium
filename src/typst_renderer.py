@@ -43,91 +43,22 @@ class TypstCompiler:
 
 
 class FontSamples:
-    def __init__(self, languages, ui_samples):
+    def __init__(self, languages, excerptum_names, ui_samples):
         self._languages = languages
+        self._excerptum_names = list(excerptum_names)
         self._ui_samples = ui_samples
 
     def render(self):
         sections = []
-
-        pangrams = [lang.samples().pangram() for lang in self._languages]
-        if pangrams:
-            sections.append(
-                f"""
-    // {self._ui_samples.base_label()}
-    #text(size: 11pt)[
-      {" ".join(pangrams)}
-    ]
-    #line(length: 100%, stroke: 0.5pt + rgb(\"#ddd\"))
-    #v(0.3em)"""
-            )
-
-        for index, lang in enumerate(self._languages):
-            sample = lang.samples()
-            label = sample.styles_label()
-            if index != 0:
-                label = f"{label} ({lang.code().upper()})"
-            sections.append(
-                f"""
-    // {label}
-    #text(size: 10pt)[
-      *{sample.bold()}* | _{sample.italic()}_ | *_{sample.bold_italic()}_* | #underline[{sample.underlined()}] | #strike[{sample.strikethrough()}]
-    ]"""
-            )
-
-        sections.append(
-            """
-    #line(length: 100%, stroke: 0.5pt + rgb("#ddd"))
-    #v(0.3em)"""
-        )
-
-        for index, lang in enumerate(self._languages):
-            sample = lang.samples()
-            label = sample.sizes_label()
-            if index != 0:
-                label = f"{label} ({lang.code().upper()})"
-            sections.append(
-                f"""
-    // {label}
-    #text(size: 8pt)[{sample.small()} (8pt)] |
-    {sample.normal()} (10pt) |
-    #text(size: 12pt)[{sample.large()} (12pt)] |
-    #text(size: 14pt)[{sample.heading()} (14pt)]"""
-            )
-
-        sections.append(
-            """
-    #line(length: 100%, stroke: 0.5pt + rgb("#ddd"))
-    #v(0.3em)"""
-        )
-
-        sections.append(
-            f"""
-    // {self._ui_samples.practical_label()}
-    #text(size: 10pt)["""
-        )
-        for lang in self._languages:
-            sections.append(f"""
-      {lang.samples().practical()}""")
-        sections.append(
-            """
-    ]
-    #line(length: 100%, stroke: 0.5pt + rgb("#ddd"))
-    #v(0.3em)"""
-        )
-
-        sections.append(
-            f"""
-    // {self._ui_samples.symbols_label()}
-    #text(size: 9pt)[
-      {self._ui_samples.symbols()}
-    ]"""
-        )
+        for index, excerptum_name in enumerate(self._excerptum_names):
+            sections.extend(self._render_excerptum(excerptum_name))
+            if index < len(self._excerptum_names) - 1:
+                sections.append(self._divider())
 
         function_body = "\n".join(sections)
 
         return f"""// Функция для отображения образца шрифта
-#let font-sample(font-name) = {{
+#let font-sample(label, font-name) = {{
   block(
     width: 100%,
     fill: rgb(\"#f8f8f8\"),
@@ -135,7 +66,7 @@ class FontSamples:
     radius: 5pt,
     breakable: false,
   )[
-    #text(size: 15pt, weight: \"bold\", fill: rgb(\"#2c3e50\"))[#font-name]
+    #text(size: 15pt, weight: \"bold\", fill: rgb(\"#2c3e50\"))[#label]
 
     #set text(font: font-name)
 
@@ -146,13 +77,110 @@ class FontSamples:
 }}
 """
 
+    def _render_excerptum(self, name):
+        if name == "base":
+            return self._base_section()
+        if name == "styles":
+            return self._styles_section()
+        if name == "sizes":
+            return self._sizes_section()
+        if name == "practical":
+            return self._practical_section()
+        if name == "symbols":
+            return self._symbols_section()
+        return []
+
+    def _divider(self):
+        return """
+    #line(length: 100%, stroke: 0.5pt + rgb("#ddd"))
+    #v(0.3em)"""
+
+    def _base_section(self):
+        label = self._ui_samples.excerptum("base").label()
+        pangrams = [
+            lang.samples().excerptum("base").value("pangram")
+            for lang in self._languages
+        ]
+        if not pangrams:
+            return []
+        return [
+            f"""
+    // {label}
+    #text(size: 11pt)[
+      {" ".join(pangrams)}
+    ]"""
+        ]
+
+    def _styles_section(self):
+        sections = []
+        for index, lang in enumerate(self._languages):
+            sample = lang.samples().excerptum("styles")
+            label = sample.label()
+            if index != 0:
+                label = f"{label} ({lang.code().upper()})"
+            sections.append(
+                f"""
+    // {label}
+    #text(size: 10pt)[
+      *{sample.value("bold")}* | _{sample.value("italic")}_ | *_{sample.value("bold_italic")}_* | #underline[{sample.value("underlined")}] | #strike[{sample.value("strikethrough")}]
+    ]"""
+            )
+        return sections
+
+    def _sizes_section(self):
+        sections = []
+        for index, lang in enumerate(self._languages):
+            sample = lang.samples().excerptum("sizes")
+            label = sample.label()
+            if index != 0:
+                label = f"{label} ({lang.code().upper()})"
+            sections.append(
+                f"""
+    // {label}
+    #text(size: 8pt)[{sample.value("small")} (8pt)] |
+    {sample.value("normal")} (10pt) |
+    #text(size: 12pt)[{sample.value("large")} (12pt)] |
+    #text(size: 14pt)[{sample.value("heading")} (14pt)]"""
+            )
+        return sections
+
+    def _practical_section(self):
+        sections = [
+            f"""
+    // {self._ui_samples.excerptum("practical").label()}
+    #text(size: 10pt)["""
+        ]
+        for lang in self._languages:
+            sections.append(
+                f"""
+      {lang.samples().excerptum("practical").value("text")}"""
+            )
+        sections.append(
+            """
+    ]"""
+        )
+        return sections
+
+    def _symbols_section(self):
+        return [
+            f"""
+    // {self._ui_samples.excerptum("symbols").label()}
+    #text(size: 9pt)[
+      {self._ui_samples.excerptum("symbols").value("text")}
+    ]"""
+        ]
+
 
 class FontBlocks:
     def __init__(self, fonts):
         self._fonts = fonts
 
     def render(self):
-        return "\n".join(f'== {font}\n#font-sample("{font}")\n' for font in self._fonts)
+        lines = []
+        for index, font in enumerate(self._fonts, start=1):
+            label = f"{index} {font}"
+            lines.append(f'== {label}\n#font-sample("{label}", "{font}")\n')
+        return "\n".join(lines)
 
 
 class TypstCatalog:
@@ -166,12 +194,8 @@ class TypstCatalog:
         header = f'''#set page(margin: 1.5cm, numbering: "1")
 #set text(size: 10pt, lang: "{self._ui_lang}")
 
-// Убираем нумерацию у заголовков второго уровня (названия шрифтов)
-#show heading.where(level: 2): it => {{
-  block(above: 1.4em, below: 0.8em)[
-    #text(size: 13pt, weight: "bold", fill: rgb("#444"))[#it.body]
-  ]
-}}
+// Скрываем заголовки шрифтов, оставляя их для оглавления
+#show heading.where(level: 2): _ => []
 
 // Титульная страница
 #page[

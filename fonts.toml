@@ -1,0 +1,13 @@
+# Leave empty to use all fonts. Provide exact names from `typst fonts`.
+fonts = [
+  # "Lilex",
+  # "IBM Plex Sans",
+  # "New Computer Modern",
+]
+
+# Optional: regex filters applied when `fonts` is empty.
+# Each entry is matched against the font name.
+fonts_re = [
+  # ".*Sans.*",
+  ".*Mono.*",
+]
