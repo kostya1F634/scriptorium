@@ -2,7 +2,7 @@ import io
 
 import pytest
 
-from src.console_io import Console, Exit
+from src.io.console_io import Console, Exit
 
 
 def test_console_outputs_and_exit():

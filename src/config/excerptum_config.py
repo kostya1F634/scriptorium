@@ -1,6 +1,6 @@
+from src.config.project_settings import REQUIRED_EXCERPTUM_FIELDS
 from src.contracts import ExcerptumConfigContract
-from src.file_storage import _TomlDocument
-from src.project_settings import REQUIRED_EXCERPTUM_FIELDS
+from src.io.file_storage import _TomlDocument
 
 
 class ExcerptumConfig(ExcerptumConfigContract):

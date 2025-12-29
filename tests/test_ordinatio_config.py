@@ -1,6 +1,6 @@
 import pytest
 
-from src.ordinatio_config import OrdinatioConfig
+from src.config.ordinatio_config import OrdinatioConfig
 
 
 class ExitStub:
@@ -77,27 +77,3 @@ def test_ordinatio_rejects_cli_args(tmp_path):
             ConsoleStub(),
             ExitStub(),
         ).options()
-
-
-def test_ordinatio_help_exits(tmp_path):
-    config = tmp_path / "ordinatio.toml"
-    config.write_text(
-        "\n".join(
-            [
-                'ui_lang = "en"',
-                'test_langs = ["en"]',
-                'output = "specimina/specimina.typ"',
-                "",
-            ]
-        ),
-        encoding="utf-8",
-    )
-    with pytest.raises(SystemExit) as exc:
-        OrdinatioConfig(
-            config,
-            ManuscriptsStub({"en"}),
-            ("--help",),
-            ConsoleStub(),
-            ExitStub(),
-        ).options()
-    assert exc.value.code == 0

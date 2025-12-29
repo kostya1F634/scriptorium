@@ -3,8 +3,8 @@
 
 import sys
 
-from src.app_runner import App
-from src.console_io import Console
+from src.app.app_runner import App
+from src.io.console_io import Console
 
 
 def main():

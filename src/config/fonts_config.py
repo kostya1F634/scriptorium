@@ -1,7 +1,7 @@
 import re
 
 from src.contracts import FontsConfigContract
-from src.file_storage import _TomlDocument
+from src.io.file_storage import _TomlDocument
 
 
 class FontsConfig(FontsConfigContract):

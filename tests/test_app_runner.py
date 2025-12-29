@@ -1,4 +1,4 @@
-from src import app_runner
+from src.app import app_runner
 
 
 class ConsoleStub:

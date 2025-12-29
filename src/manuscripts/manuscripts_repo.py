@@ -1,13 +1,13 @@
 from types import MappingProxyType
 
-from src.contracts import ManuscriptsContract
-from src.file_storage import _JsonDocument
-from src.project_settings import (
+from src.config.project_settings import (
     EXCERPTUM_DIRNAME,
     REQUIRED_EXCERPTUM_FIELDS,
     REQUIRED_UI_KEYS,
     UI_FILENAME,
 )
+from src.contracts import ManuscriptsContract
+from src.io.file_storage import _JsonDocument
 
 
 class _UiText:
@@ -135,7 +135,7 @@ class _LanguagePack:
         return f"{base_label} ({self._code.upper()})"
 
     def catalog(self, fonts, samples):
-        from src.typst_renderer import TypstCatalog
+        from src.render.typst_renderer import TypstCatalog
 
         return TypstCatalog(fonts, self._ui, samples, self._code)
 

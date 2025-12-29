@@ -1,6 +1,6 @@
 import pytest
 
-from src.excerptum_config import ExcerptumConfig
+from src.config.excerptum_config import ExcerptumConfig
 
 
 class ExitStub:

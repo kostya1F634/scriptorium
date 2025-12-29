@@ -1,6 +1,6 @@
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = Path(__file__).resolve().parents[2]
 MANUSCRIPTS_DIR = ROOT_DIR / "manuscripts"
 UI_FILENAME = "ui.json"
 EXCERPTUM_DIRNAME = "excerptum"

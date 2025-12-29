@@ -1,4 +1,4 @@
-from src.file_storage import OutputFile
+from src.io.file_storage import OutputFile
 
 
 class ConsoleStub:

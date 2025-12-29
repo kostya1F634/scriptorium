@@ -3,7 +3,12 @@ from pathlib import Path
 
 import pytest
 
-from src.typst_renderer import TypstCompiler, TypstFonts, _FontBlocks, _FontSamples
+from src.render.typst_renderer import (
+    TypstCompiler,
+    TypstFonts,
+    _FontBlocks,
+    _FontSamples,
+)
 
 
 class ExcerptumStub:

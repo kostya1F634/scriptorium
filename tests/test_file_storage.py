@@ -1,6 +1,6 @@
 import pytest
 
-from src.file_storage import _JsonDocument, _TomlDocument, _TomlLists
+from src.io.file_storage import _JsonDocument, _TomlDocument, _TomlLists
 
 
 class ExitStub:

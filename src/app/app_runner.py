@@ -1,18 +1,18 @@
-from src.console_io import Exit
-from src.contracts import AppContract
-from src.excerptum_config import ExcerptumConfig
-from src.fonts_config import FontsConfig
-from src.fonts_selection import FontsSelection
-from src.manuscripts_repo import Manuscripts
-from src.ordinatio_config import OrdinatioConfig
-from src.project_settings import (
+from src.config.excerptum_config import ExcerptumConfig
+from src.config.fonts_config import FontsConfig
+from src.config.ordinatio_config import OrdinatioConfig
+from src.config.project_settings import (
     EXCERPTUM_CONFIG,
     FONTS_CONFIG,
     MANUSCRIPTS_DIR,
     ORDINATIO_CONFIG,
 )
-from src.specimina_build import SpeciminaBuild
-from src.typst_renderer import TypstCompiler, TypstFonts, _FontSamples
+from src.contracts import AppContract
+from src.io.console_io import Exit
+from src.manuscripts.manuscripts_repo import Manuscripts
+from src.pipeline.fonts_selection import FontsSelection
+from src.pipeline.specimina_build import SpeciminaBuild
+from src.render.typst_renderer import TypstCompiler, TypstFonts, _FontSamples
 
 
 class App(AppContract):

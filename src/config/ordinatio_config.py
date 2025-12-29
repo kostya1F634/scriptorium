@@ -1,5 +1,5 @@
 from src.contracts import OptionsContract, OptionsSourceContract
-from src.file_storage import _TomlDocument
+from src.io.file_storage import _TomlDocument
 
 
 class OrdinatioOptions(OptionsContract):
@@ -15,7 +15,7 @@ class OrdinatioOptions(OptionsContract):
         return manuscripts.selection(self._test_langs)
 
     def output_file(self):
-        from src.file_storage import OutputFile
+        from src.io.file_storage import OutputFile
 
         return OutputFile(self._output)
 
@@ -36,9 +36,6 @@ class OrdinatioConfig(OptionsSourceContract):
         self._exit = exit_handler
 
     def options(self):
-        if self._help_requested():
-            self._help()
-            raise SystemExit(0)
         if self._args:
             self._exit.fail(
                 "Command-line parameters are not supported. Edit configuratio/ordinatio.toml."
@@ -49,24 +46,6 @@ class OrdinatioConfig(OptionsSourceContract):
         output = self._string(data.get("output"), "output")
         self._validate_languages(ui_lang, test_langs)
         return OrdinatioOptions(ui_lang, test_langs, output)
-
-    def _help_requested(self):
-        if not self._args:
-            return False
-        return self._args in (("-h",), ("--help",))
-
-    def _help(self):
-        self._console.say("[accent][bold]Usage[/bold][/accent]")
-        self._console.say("  uv run scriptorium.py")
-        self._console.say("  uv run scriptorium.py --help")
-        self._console.say("")
-        self._console.say("[accent][bold]Configuration[/bold][/accent]")
-        self._console.say(f"  {self._path}")
-        self._console.say('  ui_lang = "en"')
-        self._console.say('  test_langs = ["ru", "en"]')
-        self._console.say('  output = "specimina/specimina.typ"')
-        self._console.say("")
-        self._console.say("[muted]Command-line parameters are not supported.[/muted]")
 
     def _string(self, value, field):
         if value is None:

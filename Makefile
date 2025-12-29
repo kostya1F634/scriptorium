@@ -1,19 +1,21 @@
-compile:
+.DEFAULT_GOAL := help
+
+compile: ## Generate and compile the catalog
 	uv run scriptorium.py
 
-open:
+open: ## Open the PDF in the default viewer
 	./scripts/open-pdf specimina/specimina.pdf
 
-help:
-	uv run scriptorium.py --help
+help: ## Show available Makefile commands
+	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z0-9_.-]+:.*##/ {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-test:
+test: ## Run unit tests
 	uv run pytest
 
-coverage:
+coverage: ## Run unit tests with coverage
 	uv run pytest --cov=src --cov-report=term-missing
 
-clean:
+clean: ## Remove generated files
 	rm -f specimina/specimina.pdf specimina/specimina.typ
 
 .PHONY: compile open help test coverage clean

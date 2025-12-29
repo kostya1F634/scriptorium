@@ -1,4 +1,4 @@
-from src.specimina_build import SpeciminaBuild
+from src.pipeline.specimina_build import SpeciminaBuild
 
 
 class CatalogStub:

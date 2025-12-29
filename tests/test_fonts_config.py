@@ -1,6 +1,6 @@
 import pytest
 
-from src.fonts_config import FontsConfig
+from src.config.fonts_config import FontsConfig
 
 
 class ExitStub:

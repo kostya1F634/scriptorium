@@ -1,4 +1,4 @@
-from src.fonts_selection import FontsSelection
+from src.pipeline.fonts_selection import FontsSelection
 
 
 class ConsoleStub:

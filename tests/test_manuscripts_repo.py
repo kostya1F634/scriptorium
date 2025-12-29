@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from src.manuscripts_repo import Manuscripts
+from src.manuscripts.manuscripts_repo import Manuscripts
 
 
 class ExitStub:
