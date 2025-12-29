@@ -18,7 +18,7 @@ The tool creates a PDF catalog of all fonts visible to Typst. Each entry include
 # Generate and compile the catalog
 make compile
 
-# Open the PDF in Okular
+# Open the PDF in the default viewer
 make open
 ```
 
@@ -36,7 +36,7 @@ make open
    ```bash
    make open
    ```
-   Opens `specimina/specimina.pdf` in Okular.
+   Opens `specimina/specimina.pdf` in the default PDF viewer.
 
 3. **Full rebuild**:
    ```bash
@@ -159,7 +159,7 @@ scriptorium/
 - **Python 3.6+** - generator runtime
 - **Typst** - document compilation
 - **uv** - running and managing dependencies
-- **Okular** (optional) - PDF viewer
+- **Default PDF viewer** (optional) - any system PDF app
 
 Verify installation:
 ```bash
@@ -174,7 +174,7 @@ uv --version
 |---------|-------------|
 | `make compile` | Generates `specimina/specimina.typ` and compiles `specimina/specimina.pdf` |
 | `make help` | Shows CLI help via `uv run scriptorium.py --help` |
-| `make open` | Opens the PDF in Okular |
+| `make open` | Opens the PDF in the default viewer |
 | `make clean` | Removes generated files |
 
 ## What the Samples Include

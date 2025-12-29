@@ -101,5 +101,12 @@ class OutputFile(OutputContract):
         console.say(f"[good][bold]PDF generated:[/bold][/good] {pdf_path}")
         console.say(f"[muted]Path:[/muted] {pdf_path.resolve()}")
         console.say(f"[muted]Lines:[/muted] {len(content.splitlines())}")
-        console.say(f"[muted]Size (bytes):[/muted] {len(content)}")
+        console.say(f"[muted]Size:[/muted] {self._size_label(len(content))}")
         return self
+
+    def _size_label(self, size_bytes):
+        if size_bytes >= 1024 * 1024:
+            return f"{size_bytes / (1024 * 1024):.1f} MB"
+        if size_bytes >= 1024:
+            return f"{size_bytes / 1024:.1f} KB"
+        return f"{size_bytes} bytes"

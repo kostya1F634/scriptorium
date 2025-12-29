@@ -13,6 +13,19 @@ class FontsSelection(FontsContract):
         self._console.say(f"[good]Fonts found:[/good] {len(fonts)}")
         filtered = self._filter.selection(fonts)
         if filtered != fonts:
-            self._console.say(f"[warn]Font filter:[/warn] {', '.join(filtered)}")
+            self._console.say(self._filter_message(filtered))
             self._console.say(f"[good]Fonts for comparison:[/good] {len(filtered)}")
         return filtered
+
+    def _filter_message(self, filtered):
+        total = len(filtered)
+        if total == 0:
+            return "[warn]Font filter applied:[/warn] 0 selected"
+        preview_count = 5
+        preview = ", ".join(filtered[:preview_count])
+        if total <= preview_count:
+            return f"[warn]Font filter applied:[/warn] {total} selected ({preview})"
+        return (
+            f"[warn]Font filter applied:[/warn] {total} selected "
+            f"(e.g., {preview}, ... +{total - preview_count} more)"
+        )

@@ -14,7 +14,7 @@ This repository generates a Typst PDF catalog of all fonts visible to Typst. Kee
 
 ## Build, Test, and Development Commands
 - `uv run scriptorium.py` reads `configuratio/ordinatio.toml`, generates `specimina/specimina.typ`, and compiles `specimina/specimina.pdf`.
-- `make compile` runs generation + compilation; `make open` opens the PDF; `make clean` removes generated files.
+- `make compile` runs generation + compilation; `make open` opens the PDF in the default viewer; `make clean` removes generated files.
 - `make help` shows usage and configuration via `uv run scriptorium.py --help`.
 
 ## Coding Style & Naming Conventions
@@ -33,4 +33,4 @@ This repository generates a Typst PDF catalog of all fonts visible to Typst. Kee
 - PRs should include a summary, repro steps, and (if output changes) a sample PDF or screenshots.
 
 ## Configuration & Dependencies
-- Requires Python 3, uv, and Typst; Okular is optional for viewing. Verify with `python3 --version`, `uv --version`, and `typst --version`.
+- Requires Python 3, uv, and Typst; any default PDF viewer is optional for viewing. Verify with `python3 --version`, `uv --version`, and `typst --version`.

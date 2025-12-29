@@ -2,7 +2,7 @@ compile:
 	uv run scriptorium.py
 
 open:
-	okular specimina/specimina.pdf &
+	./scripts/open-pdf specimina/specimina.pdf
 
 help:
 	uv run scriptorium.py --help
