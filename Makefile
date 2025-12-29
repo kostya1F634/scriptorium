@@ -1,12 +1,13 @@
-generate:
-	uv run python scriptorium.py
-
-compile-fonts: generate
+compile:
+	uv run scriptorium.py
 
 open:
 	okular specimina/specimina.pdf &
 
+help:
+	uv run scriptorium.py --help
+
 clean:
 	rm -f specimina/specimina.pdf specimina/specimina.typ
 
-.PHONY: generate compile-fonts open clean
+.PHONY: compile open help clean

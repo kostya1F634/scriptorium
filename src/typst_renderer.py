@@ -1,28 +1,30 @@
 import subprocess
 from datetime import datetime
 
+from src.contracts import CatalogContract, CompilerContract, FontsContract
 
-class TypstFonts:
+
+class TypstFonts(FontsContract):
     def __init__(self, exit_handler):
         self._exit = exit_handler
 
-    def values(self):
+    def fonts(self):
         try:
             result = subprocess.run(
                 ["typst", "fonts"], capture_output=True, text=True, check=True
             )
-            return [
+            return tuple(
                 line.strip()
                 for line in result.stdout.strip().split("\n")
                 if line.strip()
-            ]
+            )
         except subprocess.CalledProcessError as exc:
-            self._exit.because(f"Ошибка при получении списка шрифтов: {exc}")
+            self._exit.fail(f"Failed to get font list: {exc}")
         except FileNotFoundError:
-            self._exit.because("Ошибка: typst не найден. Установите Typst.")
+            self._exit.fail("Typst not found. Install Typst.")
 
 
-class TypstCompiler:
+class TypstCompiler(CompilerContract):
     def __init__(self, exit_handler):
         self._exit = exit_handler
 
@@ -36,19 +38,19 @@ class TypstCompiler:
             )
         except subprocess.CalledProcessError as exc:
             details = exc.stderr.strip() or exc.stdout.strip()
-            message = f"Ошибка компиляции Typst: {exc}"
+            message = f"Typst compilation failed: {exc}"
             if details:
                 message = f"{message}\n{details}"
-            self._exit.because(message)
+            self._exit.fail(message)
 
 
-class FontSamples:
-    def __init__(self, languages, excerptum_names, ui_samples):
-        self._languages = languages
-        self._excerptum_names = list(excerptum_names)
-        self._ui_samples = ui_samples
+class _FontSamples:
+    def __init__(self, languages, excerptum_names, ui_pack):
+        self._languages = tuple(languages)
+        self._excerptum_names = tuple(excerptum_names)
+        self._ui_pack = ui_pack
 
-    def render(self):
+    def typst(self):
         sections = []
         for index, excerptum_name in enumerate(self._excerptum_names):
             sections.extend(self._render_excerptum(excerptum_name))
@@ -61,7 +63,7 @@ class FontSamples:
 #let font-sample(label, font-name) = {{
   block(
     width: 100%,
-    fill: rgb(\"#f8f8f8\"),
+    fill: rgb(\"#eef2f7\"),
     inset: 12pt,
     radius: 5pt,
     breakable: false,
@@ -96,64 +98,67 @@ class FontSamples:
     #v(0.3em)"""
 
     def _base_section(self):
-        label = self._ui_samples.excerptum("base").label()
-        pangrams = [
-            lang.samples().excerptum("base").value("pangram")
-            for lang in self._languages
-        ]
+        label = self._ui_pack.excerptum("base").label()
+        pangrams = [lang.excerptum("base").value("pangram") for lang in self._languages]
         if not pangrams:
             return []
+        joined = "\n      #linebreak()\n      ".join(pangrams)
         return [
             f"""
     // {label}
     #text(size: 11pt)[
-      {" ".join(pangrams)}
+      {joined}
     ]"""
         ]
 
     def _styles_section(self):
-        sections = []
-        for index, lang in enumerate(self._languages):
-            sample = lang.samples().excerptum("styles")
-            label = sample.label()
-            if index != 0:
-                label = f"{label} ({lang.code().upper()})"
-            sections.append(
-                f"""
-    // {label}
-    #text(size: 10pt)[
-      *{sample.value("bold")}* | _{sample.value("italic")}_ | *_{sample.value("bold_italic")}_* | #underline[{sample.value("underlined")}] | #strike[{sample.value("strikethrough")}]
-    ]"""
+        label = self._ui_pack.excerptum("styles").label()
+        rows = []
+        for lang in self._languages:
+            sample = lang.excerptum("styles")
+            rows.append(
+                f"[*{sample.value('bold')}*], [_{sample.value('italic')}_], [*_{sample.value('bold_italic')}_*], [#underline[{sample.value('underlined')}]], [#strike[{sample.value('strikethrough')}]]"
             )
-        return sections
+        body = ",\n      ".join(rows)
+        return [
+            f"""
+    // {label}
+    #table(
+      columns: (1fr, 1fr, 1fr, 1fr, 1fr),
+      align: center,
+      {body}
+    )"""
+        ]
 
     def _sizes_section(self):
-        sections = []
-        for index, lang in enumerate(self._languages):
-            sample = lang.samples().excerptum("sizes")
-            label = sample.label()
-            if index != 0:
-                label = f"{label} ({lang.code().upper()})"
-            sections.append(
-                f"""
-    // {label}
-    #text(size: 8pt)[{sample.value("small")} (8pt)] |
-    {sample.value("normal")} (10pt) |
-    #text(size: 12pt)[{sample.value("large")} (12pt)] |
-    #text(size: 14pt)[{sample.value("heading")} (14pt)]"""
+        label = self._ui_pack.excerptum("sizes").label()
+        rows = []
+        for lang in self._languages:
+            sample = lang.excerptum("sizes")
+            rows.append(
+                f"[#text(size: 8pt)[{sample.value('small')} (8pt)]], [{sample.value('normal')} (10pt)], [#text(size: 12pt)[{sample.value('large')} (12pt)]], [#text(size: 14pt)[{sample.value('heading')} (14pt)]]"
             )
-        return sections
+        body = ",\n      ".join(rows)
+        return [
+            f"""
+    // {label}
+    #table(
+      columns: (1fr, 1fr, 1fr, 1fr),
+      align: center,
+      {body}
+    )"""
+        ]
 
     def _practical_section(self):
         sections = [
             f"""
-    // {self._ui_samples.excerptum("practical").label()}
+    // {self._ui_pack.excerptum("practical").label()}
     #text(size: 10pt)["""
         ]
         for lang in self._languages:
             sections.append(
                 f"""
-      {lang.samples().excerptum("practical").value("text")}"""
+      {lang.excerptum("practical").value("text")}"""
             )
         sections.append(
             """
@@ -164,18 +169,18 @@ class FontSamples:
     def _symbols_section(self):
         return [
             f"""
-    // {self._ui_samples.excerptum("symbols").label()}
+    // {self._ui_pack.excerptum("symbols").label()}
     #text(size: 9pt)[
-      {self._ui_samples.excerptum("symbols").value("text")}
+      {self._ui_pack.excerptum("symbols").value("text")}
     ]"""
         ]
 
 
-class FontBlocks:
+class _FontBlocks:
     def __init__(self, fonts):
-        self._fonts = fonts
+        self._fonts = tuple(fonts)
 
-    def render(self):
+    def typst(self):
         lines = []
         for index, font in enumerate(self._fonts, start=1):
             label = f"{index} {font}"
@@ -183,77 +188,24 @@ class FontBlocks:
         return "\n".join(lines)
 
 
-class TypstCatalog:
+class TypstCatalog(CatalogContract):
     def __init__(self, fonts, ui_text, samples, ui_lang):
-        self._fonts = fonts
+        self._fonts = tuple(fonts)
         self._ui = ui_text
         self._samples = samples
         self._ui_lang = ui_lang
 
-    def render(self):
+    def typst(self):
         header = f'''#set page(margin: 1.5cm, numbering: "1")
 #set text(size: 10pt, lang: "{self._ui_lang}")
 
 // Скрываем заголовки шрифтов, оставляя их для оглавления
 #show heading.where(level: 2): _ => []
 
-// Титульная страница
-#page[
-  #set align(center + horizon)
-
-  #text(size: 24pt, weight: "bold")[
-    {self._ui.title()}
-  ]
-
-  #v(2em)
-
-  #text(size: 14pt)[
-    {self._ui.subtitle()}
-  ]
-
-  #v(1em)
-
-  #text(size: 12pt, fill: rgb("#666"))[
-    {self._ui.auto_generated()}
-  ]
-
-  #v(0.5em)
-
-  #text(size: 11pt, fill: rgb("#888"))[
-    {datetime.now().strftime("%d.%m.%Y %H:%M")}
-  ]
-
-  #v(2em)
-
-  #block(
-    width: 80%,
-    inset: 15pt,
-    fill: rgb("#f0f0f0"),
-    radius: 5pt
-  )[
-    #text(size: 10pt)[
-      {self._ui.total_fonts()} *{len(self._fonts)}*
-
-      #v(0.5em)
-
-      {self._ui.description()}
-    ]
-  ]
-]
-
-// Содержание
-#page[
-  #outline(
-    title: [{self._ui.toc_title()}],
-    indent: auto,
-  )
-]
-
-{self._samples.render()}
-
-// Заголовок раздела с образцами
-= {self._ui.samples_heading()}
-
+{self._ui.cover(len(self._fonts), datetime.now().strftime("%d.%m.%Y %H:%M"))}
+{self._ui.outline()}
+{self._samples.typst()}
+{self._ui.samples_title()}
 '''
 
-        return header + FontBlocks(self._fonts).render()
+        return header + _FontBlocks(self._fonts).typst()

@@ -1,83 +1,103 @@
 import re
 
-from src.file_storage import TomlFile
+from src.contracts import FontsConfigContract
+from src.file_storage import _TomlDocument
 
 
-class FontsConfig:
+class FontsConfig(FontsConfigContract):
     def __init__(self, path, exit_handler):
         self._path = path
         self._exit = exit_handler
-        self._fonts, self._regexes = self._load()
 
     def _load(self):
-        data = TomlFile(self._path, self._exit).read()
-        fonts = self._read_fonts_list(data.get("fonts", []))
-        regexes = self._read_regexes(data.get("fonts_re", []))
-        return fonts, regexes
+        data = _TomlDocument(self._path, self._exit).content()
+        fonts = self._read_fonts_list("fonts", data.get("fonts", []))
+        regexes = self._read_regexes("fonts_re", data.get("fonts_re", []))
+        fonts_exclude = self._read_fonts_list(
+            "fonts_exclude", data.get("fonts_exclude", [])
+        )
+        regexes_exclude = self._read_regexes(
+            "fonts_re_exclude", data.get("fonts_re_exclude", [])
+        )
+        return fonts, regexes, fonts_exclude, regexes_exclude
 
-    def _read_fonts_list(self, fonts):
+    def _read_fonts_list(self, field, fonts):
         if fonts is None:
-            return []
-        if not isinstance(fonts, list):
-            self._exit.because(
-                f"Ошибка: список fonts в {self._path} должен быть массивом."
-            )
+            return ()
+        if hasattr(fonts, "strip"):
+            self._exit.fail(f"{field} must be a list in {self._path}.")
+        try:
+            items = tuple(fonts)
+        except TypeError:
+            self._exit.fail(f"{field} must be a list in {self._path}.")
         selected = []
-        for font in fonts:
-            if not isinstance(font, str) or not font.strip():
-                self._exit.because(
-                    f"Ошибка: некорректное имя шрифта в {self._path}: {font}"
-                )
-            name = font.strip()
-            if name in selected:
-                self._exit.because(f"Ошибка: шрифт повторяется в {self._path}: {name}")
-            selected.append(name)
-        return selected
-
-    def _read_regexes(self, patterns):
-        if patterns is None:
-            return []
-        if isinstance(patterns, str):
-            patterns = [patterns]
-        if not isinstance(patterns, list):
-            self._exit.because(
-                f"Ошибка: список fonts_re в {self._path} должен быть массивом."
-            )
-        compiled = []
-        for pattern in patterns:
-            if not isinstance(pattern, str) or not pattern.strip():
-                self._exit.because(
-                    f"Ошибка: некорректный regex в {self._path}: {pattern}"
-                )
+        for font in items:
             try:
-                compiled.append(re.compile(pattern))
+                name = font.strip()
+            except AttributeError:
+                self._exit.fail(f"Invalid {field} entry in {self._path}: {font}")
+            if not name:
+                self._exit.fail(f"Invalid {field} entry in {self._path}: {font}")
+            if name in selected:
+                self._exit.fail(f"Duplicate {field} entry in {self._path}: {name}")
+            selected.append(name)
+        return tuple(selected)
+
+    def _read_regexes(self, field, patterns):
+        if patterns is None:
+            return ()
+        if hasattr(patterns, "strip"):
+            self._exit.fail(f"{field} must be a list in {self._path}.")
+        try:
+            items = tuple(patterns)
+        except TypeError:
+            self._exit.fail(f"{field} must be a list in {self._path}.")
+        compiled = []
+        for pattern in items:
+            try:
+                cleaned = pattern.strip()
+            except AttributeError:
+                self._exit.fail(f"Invalid {field} regex in {self._path}: {pattern}")
+            if not cleaned:
+                self._exit.fail(f"Invalid {field} regex in {self._path}: {pattern}")
+            try:
+                compiled.append(re.compile(cleaned))
             except re.error as exc:
-                self._exit.because(
-                    f"Ошибка: невалидный regex в {self._path}: {pattern} ({exc})"
+                self._exit.fail(
+                    f"Invalid {field} regex in {self._path}: {pattern} ({exc})"
                 )
-        return compiled
+        return tuple(compiled)
 
-    def names(self):
-        return list(self._fonts)
-
-    def select(self, available_fonts):
-        if self._fonts:
+    def selection(self, available_fonts):
+        fonts, regexes, fonts_exclude, regexes_exclude = self._load()
+        if fonts:
             available_set = set(available_fonts)
-            missing = [name for name in self._fonts if name not in available_set]
+            missing = [name for name in fonts if name not in available_set]
             if missing:
-                self._exit.because(
-                    "Ошибка: шрифты не найдены в системе Typst: " + ", ".join(missing)
-                )
-            return list(self._fonts)
-        if self._regexes:
+                self._exit.fail("Fonts not found in Typst: " + ", ".join(missing))
+            selected = tuple(fonts)
+        elif regexes:
             matched = [
                 font
                 for font in available_fonts
-                if any(regex.search(font) for regex in self._regexes)
+                if any(regex.search(font) for regex in regexes)
             ]
             if not matched:
-                self._exit.because(
-                    f"Ошибка: fonts_re не совпал ни с одним шрифтом в {self._path}."
-                )
-            return matched
-        return list(available_fonts)
+                self._exit.fail(f"fonts_re did not match any fonts in {self._path}.")
+            selected = tuple(matched)
+        else:
+            selected = tuple(available_fonts)
+
+        if not fonts_exclude and not regexes_exclude:
+            return selected
+
+        exclude_set = set(fonts_exclude)
+        filtered = tuple(
+            font
+            for font in selected
+            if font not in exclude_set
+            and not any(regex.search(font) for regex in regexes_exclude)
+        )
+        if selected and not filtered:
+            self._exit.fail(f"All fonts excluded by filters in {self._path}.")
+        return filtered

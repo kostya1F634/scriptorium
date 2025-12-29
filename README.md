@@ -16,7 +16,7 @@ The tool creates a PDF catalog of all fonts visible to Typst. Each entry include
 
 ```bash
 # Generate and compile the catalog
-make compile-fonts
+make compile
 
 # Open the PDF in Okular
 make open
@@ -26,9 +26,9 @@ make open
 
 1. **Generate and compile**:
    ```bash
-   make generate
+   make compile
    # or
-   uv run python scriptorium.py
+   uv run scriptorium.py
    ```
    Creates `specimina/specimina.typ` and compiles `specimina/specimina.pdf`.
 
@@ -41,7 +41,7 @@ make open
 3. **Full rebuild**:
    ```bash
    make clean
-   make compile-fonts
+   make compile
    ```
    Regenerates the catalog and recompiles the PDF.
 
@@ -50,23 +50,23 @@ make open
 The generator supports choosing the UI language and the sample languages:
 
 ```bash
-# Russian UI, Russian + English samples (default)
-uv run python scriptorium.py
+# English UI, Russian + English samples (default)
+uv run scriptorium.py
 
 # English UI, Russian + English samples
-uv run python scriptorium.py --ui-lang en
+uv run scriptorium.py --ui-lang en
 
 # Only Russian samples
-uv run python scriptorium.py --test-langs ru
+uv run scriptorium.py --test-langs ru
 
 # Only English samples
-uv run python scriptorium.py --test-langs en
+uv run scriptorium.py --test-langs en
 
 # Fully English catalog
-uv run python scriptorium.py --ui-lang en --test-langs en
+uv run scriptorium.py --ui-lang en --test-langs en
 
 # Full help
-uv run python scriptorium.py --help
+uv run scriptorium.py --help
 ```
 
 **Options:**
@@ -106,9 +106,17 @@ fonts_re = [
   ".*Sans.*",
   ".*Mono.*",
 ]
+
+fonts_exclude = [
+  "Noto Sans",
+]
+
+fonts_re_exclude = [
+  ".*Italic.*",
+]
 ```
 
-Priority: if `fonts` has entries, `fonts_re` is ignored. If `fonts` is empty, `fonts_re` selects matching fonts.
+Priority: if `fonts` has entries, `fonts_re` is ignored. If `fonts` is empty, `fonts_re` selects matching fonts. Exclusions (`fonts_exclude`, `fonts_re_exclude`) always apply after selection.
 
 ## Project Layout
 
@@ -125,6 +133,8 @@ scriptorium/
 │   ├── file_storage.py            # JSON and output file helpers
 │   ├── excerptum_config.py        # Sample section configuration
 │   ├── fonts_config.py            # Font filter configuration
+│   ├── fonts_selection.py         # Font selection pipeline
+│   ├── specimina_build.py         # Write/compile/report pipeline
 │   ├── project_settings.py        # Paths and constants
 │   ├── manuscripts_repo.py        # Manuscripts + language packs
 │   └── typst_renderer.py          # Typst rendering + compile
@@ -169,8 +179,8 @@ uv --version
 
 | Command | Description |
 |---------|-------------|
-| `make generate` | Generates `specimina/specimina.typ` and compiles `specimina/specimina.pdf` |
-| `make compile-fonts` | Same as `make generate` |
+| `make compile` | Generates `specimina/specimina.typ` and compiles `specimina/specimina.pdf` |
+| `make help` | Shows CLI help via `uv run scriptorium.py --help` |
 | `make open` | Opens the PDF in Okular |
 | `make clean` | Removes generated files |
 
@@ -223,7 +233,7 @@ Contact: support@example.com
    - Reads `excerptum.toml` to determine which sample sections to render
    - Loads `manuscripts/<lang>/ui.json` and `manuscripts/<lang>/excerptum/<excerptum>.json`
    - Calls `typst fonts` to collect available fonts
-   - Applies `fonts.toml` if `fonts` or `fonts_re` is provided
+   - Applies include/exclude filters from `fonts.toml` if provided
    - Builds Typst content (title page, outline, `font-sample()` function)
    - Writes `specimina/specimina.typ` and compiles `specimina/specimina.pdf` via `typst compile`
 
@@ -243,7 +253,7 @@ After installing new fonts:
 
 ```bash
 make clean
-make compile-fonts
+make compile
 ```
 
 ## Troubleshooting
@@ -258,7 +268,7 @@ make compile-fonts
 ```bash
 # Regenerate the file:
 make clean
-make generate
+make compile
 # If the issue persists, run a diagnostic compile:
 typst compile specimina/specimina.typ --diagnostic-format=short
 ```

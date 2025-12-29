@@ -1,35 +1,38 @@
-from src.file_storage import TomlFile
+from src.contracts import ExcerptumConfigContract
+from src.file_storage import _TomlDocument
 from src.project_settings import REQUIRED_EXCERPTUM_FIELDS
 
 
-class ExcerptumConfig:
+class ExcerptumConfig(ExcerptumConfigContract):
     def __init__(self, path, exit_handler):
         self._path = path
         self._exit = exit_handler
-        self._excerptums = self._load()
 
     def _load(self):
-        data = TomlFile(self._path, self._exit).read()
+        data = _TomlDocument(self._path, self._exit).content()
         excerptums = data.get("excerptum")
-        if not isinstance(excerptums, list) or not excerptums:
-            self._exit.because(
-                f"Ошибка: в {self._path} ожидается непустой список excerptum."
-            )
+        if hasattr(excerptums, "strip"):
+            self._exit.fail(f"Expected an excerptum list in {self._path}.")
+        try:
+            items = tuple(excerptums)
+        except TypeError:
+            self._exit.fail(f"Expected an excerptum list in {self._path}.")
+        if not items:
+            self._exit.fail(f"Expected a non-empty excerptum list in {self._path}.")
         selected = []
-        for excerptum in excerptums:
-            if not isinstance(excerptum, str) or not excerptum.strip():
-                self._exit.because(
-                    f"Ошибка: некорректное имя excerptum в {self._path}: {excerptum}"
-                )
-            name = excerptum.strip()
+        for excerptum in items:
+            try:
+                name = excerptum.strip()
+            except AttributeError:
+                self._exit.fail(f"Invalid excerptum name in {self._path}: {excerptum}")
+            if not name:
+                self._exit.fail(f"Invalid excerptum name in {self._path}: {excerptum}")
             if name in selected:
-                self._exit.because(
-                    f"Ошибка: excerptum образцов повторяется в {self._path}: {name}"
-                )
+                self._exit.fail(f"Duplicate excerptum name in {self._path}: {name}")
             if name not in REQUIRED_EXCERPTUM_FIELDS:
-                self._exit.because(f"Ошибка: неизвестная excerptum образцов: {name}")
+                self._exit.fail(f"Unknown excerptum name: {name}")
             selected.append(name)
         return selected
 
-    def names(self):
-        return list(self._excerptums)
+    def excerptums(self):
+        return tuple(self._load())

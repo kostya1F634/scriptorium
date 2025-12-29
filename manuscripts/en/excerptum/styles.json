@@ -1,8 +1,8 @@
 {
   "label": "Text styles",
-  "bold": "Bold text",
-  "italic": "Italic text",
-  "bold_italic": "Bold Italic text",
-  "underlined": "Underlined text",
-  "strikethrough": "Strikethrough text"
+  "bold": "Bold",
+  "italic": "Italic",
+  "bold_italic": "Bold Italic",
+  "underlined": "Underlined",
+  "strikethrough": "Strikethrough"
 }

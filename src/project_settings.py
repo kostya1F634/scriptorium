@@ -7,7 +7,7 @@ EXCERPTUM_DIRNAME = "excerptum"
 EXCERPTUM_CONFIG = ROOT_DIR / "excerptum.toml"
 FONTS_CONFIG = ROOT_DIR / "fonts.toml"
 
-DEFAULT_UI_LANG = "ru"
+DEFAULT_UI_LANG = "en"
 DEFAULT_TEST_LANGS = ["ru", "en"]
 DEFAULT_OUTPUT = "specimina/specimina.typ"
 

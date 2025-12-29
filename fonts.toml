@@ -1,6 +1,5 @@
 # Leave empty to use all fonts. Provide exact names from `typst fonts`.
 fonts = [
-  # "Lilex",
   # "IBM Plex Sans",
   # "New Computer Modern",
 ]
@@ -8,6 +7,20 @@ fonts = [
 # Optional: regex filters applied when `fonts` is empty.
 # Each entry is matched against the font name.
 fonts_re = [
-  # ".*Sans.*",
-  ".*Mono.*",
+  # "Sans",
+  # "Mono",
+  # "Noto",
+]
+
+# Optional: exclude exact font names from the selection.
+fonts_exclude = [
+  # "Noto Sans",
+  # "IBM Plex Serif",
+]
+
+# Optional: regex exclusions applied after include filters.
+fonts_re_exclude = [
+  # "*Italic*",
+  # "*Condensed*",
+  "Noto",
 ]
