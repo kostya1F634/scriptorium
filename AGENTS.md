@@ -25,7 +25,9 @@ This repository generates a Typst PDF catalog of all fonts visible to Typst. Kee
 - Prefer explicit output names (`specimina/specimina.typ`, `specimina/specimina.pdf`) to keep scripts and docs aligned.
 
 ## Testing Guidelines
-- No automated tests exist. Validate changes by generating and compiling the catalog, then open the PDF to confirm layout, font count, and sample coverage.
+- Run `uv run pytest` for unit coverage of config parsing, font selection, and rendering helpers.
+- Run `make coverage` to see line coverage (`pytest --cov=src --cov-report=term-missing`).
+- Validate changes by generating and compiling the catalog, then open the PDF to confirm layout, font count, and sample coverage.
 - When touching sample content, spot-check a mix of serif, sans, mono, and symbol-heavy fonts.
 
 ## Commit & Pull Request Guidelines

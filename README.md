@@ -177,6 +177,20 @@ uv --version
 | `make open` | Opens the PDF in the default viewer |
 | `make clean` | Removes generated files |
 
+## Testing
+
+Run unit tests with:
+
+```bash
+uv run pytest
+```
+
+Coverage report:
+
+```bash
+make coverage
+```
+
 ## What the Samples Include
 
 The list below reflects the default `configuratio/excerptum.toml`. Toggle sections there to include or exclude them.
