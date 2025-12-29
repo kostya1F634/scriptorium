@@ -1,25 +1,24 @@
-from src.cli_options import Cli, Defaults
 from src.console_io import Exit
 from src.contracts import AppContract
 from src.excerptum_config import ExcerptumConfig
 from src.fonts_config import FontsConfig
 from src.fonts_selection import FontsSelection
 from src.manuscripts_repo import Manuscripts
+from src.ordinatio_config import OrdinatioConfig
 from src.project_settings import (
-    DEFAULT_OUTPUT,
-    DEFAULT_TEST_LANGS,
-    DEFAULT_UI_LANG,
     EXCERPTUM_CONFIG,
     FONTS_CONFIG,
     MANUSCRIPTS_DIR,
+    ORDINATIO_CONFIG,
 )
 from src.specimina_build import SpeciminaBuild
 from src.typst_renderer import TypstCompiler, TypstFonts, _FontSamples
 
 
 class App(AppContract):
-    def __init__(self, console):
+    def __init__(self, console, args):
         self._console = console
+        self._args = tuple(args)
         self._exit = Exit(console)
 
     def run(self):
@@ -27,15 +26,13 @@ class App(AppContract):
         excerptum_names = excerptum.excerptums()
         fonts_filter = FontsConfig(FONTS_CONFIG, self._exit)
         manuscripts = Manuscripts(MANUSCRIPTS_DIR, excerptum_names, self._exit)
-        defaults = Defaults(
-            DEFAULT_UI_LANG,
-            DEFAULT_TEST_LANGS,
-            DEFAULT_OUTPUT,
+        options = OrdinatioConfig(
+            ORDINATIO_CONFIG,
+            manuscripts,
+            self._args,
+            self._console,
             self._exit,
-        )
-        defaults.validate(manuscripts)
-
-        options = Cli(manuscripts.languages(), defaults).options()
+        ).options()
 
         filtered_fonts = FontsSelection(
             TypstFonts(self._exit),

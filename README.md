@@ -45,38 +45,29 @@ make open
    ```
    Regenerates the catalog and recompiles the PDF.
 
-## Language Options
+## Runtime Configuration
 
-The generator supports choosing the UI language and the sample languages:
+Runtime options live in `configuratio/ordinatio.toml` (no command-line parameters). Example:
 
+```toml
+ui_lang = "en"
+test_langs = ["ru", "en"]
+output = "specimina/specimina.typ"
+```
+
+**Fields:**
+- `ui_lang` - UI language for labels and headings (must exist under `manuscripts/`).
+- `test_langs` - sample languages to include (one or more).
+- `output` - Typst output path; the PDF is generated next to it.
+
+For quick reference:
 ```bash
-# English UI, Russian + English samples (default)
-uv run scriptorium.py
-
-# English UI, Russian + English samples
-uv run scriptorium.py --ui-lang en
-
-# Only Russian samples
-uv run scriptorium.py --test-langs ru
-
-# Only English samples
-uv run scriptorium.py --test-langs en
-
-# Fully English catalog
-uv run scriptorium.py --ui-lang en --test-langs en
-
-# Full help
 uv run scriptorium.py --help
 ```
 
-**Options:**
-- `--ui-lang {ru,en}` - UI language (titles, descriptions)
-- `--test-langs {ru,en} ...` - sample languages (one or more)
-- `-o, --output FILE` - output name (default: `specimina/specimina.typ`)
-
 ## Sample Excerptum Configuration
 
-`excerptum.toml` controls which sample sections are included and their order. Example:
+`configuratio/excerptum.toml` controls which sample sections are included and their order. Example:
 
 ```toml
 excerptum = [
@@ -94,7 +85,7 @@ Each excerptum is stored as a JSON file under `manuscripts/<lang>/excerptum/<exc
 
 ## Fonts Filter Configuration
 
-`fonts.toml` lets you limit the catalog to a specific set of fonts. When `fonts` is empty, all fonts returned by `typst fonts` are used unless `fonts_re` is set.
+`configuratio/fonts.toml` lets you limit the catalog to a specific set of fonts. When `fonts` is empty, all fonts returned by `typst fonts` are used unless `fonts_re` is set.
 
 ```toml
 fonts = [
@@ -123,17 +114,19 @@ Priority: if `fonts` has entries, `fonts_re` is ignored. If `fonts` is empty, `f
 ```
 scriptorium/
 ├── README.md                      # This file
-├── excerptum.toml                 # Sample section configuration
-├── fonts.toml                     # Optional font filter
+├── configuratio/
+│   ├── excerptum.toml             # Sample section configuration
+│   ├── fonts.toml                 # Optional font filter
+│   └── ordinatio.toml             # Runtime options (languages, output)
 ├── scriptorium.py                 # CLI entrypoint
 ├── src/
 │   ├── app_runner.py              # App orchestration
-│   ├── cli_options.py             # CLI parsing and defaults
 │   ├── console_io.py              # Console output and errors
 │   ├── file_storage.py            # JSON and output file helpers
 │   ├── excerptum_config.py        # Sample section configuration
 │   ├── fonts_config.py            # Font filter configuration
 │   ├── fonts_selection.py         # Font selection pipeline
+│   ├── ordinatio_config.py        # Runtime options from configuratio/ordinatio.toml
 │   ├── specimina_build.py         # Write/compile/report pipeline
 │   ├── project_settings.py        # Paths and constants
 │   ├── manuscripts_repo.py        # Manuscripts + language packs
@@ -186,7 +179,7 @@ uv --version
 
 ## What the Samples Include
 
-The list below reflects the default `excerptum.toml`. Toggle sections there to include or exclude them.
+The list below reflects the default `configuratio/excerptum.toml`. Toggle sections there to include or exclude them.
 
 ### Base Text
 ```
@@ -209,13 +202,11 @@ The quick brown fox jumps over the lazy dog.
 
 ### Practical Text
 ```
-Цена товара: 1234.56 руб. (скидка 15%)
-Телефон: +7-900-123-45-67
-Email: info@company.ru
+В письме от 12.06.2024 мы подтвердили заказ № 42 и отметили, что *сроки* сдвинулись на _две недели_.
+В финальном отчете есть *_{жирный курсив}_*, #underline[подчеркнутые слова] и #strike[исправления], плюс символы: 2×3≈6, 7÷2=3.5, 50% = 1/2, α→β. Контакты: info@company.ru, +7-900-123-45-67; сумма счета — 1 234,56 ₽ (скидка 15%), © ® ™, «кавычки».
 
-Product price: $1234.56 USD (15% discount)
-Phone: +1-800-123-4567
-Contact: support@example.com
+On 12 Jun 2024 we confirmed order No. 42 and noted that *deadlines* slipped by _two weeks_.
+The final brief includes *_{bold italic}_*, #underline[underlined words] and #strike[revisions], plus symbols: 2×3≈6, 7÷2=3.5, 50% = 1/2, α→β. Contact: support@example.com, +1-800-123-4567; invoice total — $1,234.56 (15% discount), © ® ™, “quotes”.
 ```
 
 ### Symbols
@@ -230,10 +221,11 @@ Contact: support@example.com
 ## How It Works
 
 1. **scriptorium.py / src/app_runner.py**:
-   - Reads `excerptum.toml` to determine which sample sections to render
+   - Reads `configuratio/ordinatio.toml` for UI language, sample languages, and output path
+   - Reads `configuratio/excerptum.toml` to determine which sample sections to render
    - Loads `manuscripts/<lang>/ui.json` and `manuscripts/<lang>/excerptum/<excerptum>.json`
    - Calls `typst fonts` to collect available fonts
-   - Applies include/exclude filters from `fonts.toml` if provided
+   - Applies include/exclude filters from `configuratio/fonts.toml` if provided
    - Builds Typst content (title page, outline, `font-sample()` function)
    - Writes `specimina/specimina.typ` and compiles `specimina/specimina.pdf` via `typst compile`
 

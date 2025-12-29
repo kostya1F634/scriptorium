@@ -1,4 +1,4 @@
 {
   "label": "Practical examples",
-  "text": "Product price: \\$1234.56 USD (15% discount). Phone: +1-800-123-4567. Contact: support\\@example.com"
+  "text": "On 12 Jun 2024 we confirmed order No. 42 and noted that *deadlines* slipped by _two weeks_.\n#linebreak()\nThe final brief includes *_{bold italic}_*, #underline[underlined words] and #strike[revisions], plus symbols: 2×3≈6, 7÷2=3.5, 50% = 1/2, α→β. Contact: support\\@example.com, +1-800-123-4567; invoice total — \\$1,234.56 (15% discount), © ® ™, “quotes”."
 }

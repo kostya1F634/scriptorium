@@ -1,0 +1,7 @@
+# Runtime settings for scriptorium.py.
+# ui_lang: language for UI labels in the PDF.
+# test_langs: languages rendered in samples (one or more).
+# output: Typst output path; PDF is generated next to it.
+ui_lang = "en"
+test_langs = ["ru", "en"]
+output = "specimina/specimina.typ"

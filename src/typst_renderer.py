@@ -125,7 +125,8 @@ class _FontSamples:
     // {label}
     #table(
       columns: (1fr, 1fr, 1fr, 1fr, 1fr),
-      align: center,
+      align: center + horizon,
+      stroke: 0.25pt,
       {body}
     )"""
         ]
@@ -144,7 +145,8 @@ class _FontSamples:
     // {label}
     #table(
       columns: (1fr, 1fr, 1fr, 1fr),
-      align: center,
+      align: center + horizon,
+      stroke: 0.25pt,
       {body}
     )"""
         ]

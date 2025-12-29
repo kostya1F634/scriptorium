@@ -103,16 +103,6 @@ class OptionsSourceContract(ABC):
         pass
 
 
-class DefaultsContract(ABC):
-    @abstractmethod
-    def apply(self, parser, available_langs):
-        pass
-
-    @abstractmethod
-    def validate(self, manuscripts):
-        pass
-
-
 class AppContract(ABC):
     @abstractmethod
     def run(self):

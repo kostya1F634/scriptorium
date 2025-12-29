@@ -4,12 +4,10 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 MANUSCRIPTS_DIR = ROOT_DIR / "manuscripts"
 UI_FILENAME = "ui.json"
 EXCERPTUM_DIRNAME = "excerptum"
-EXCERPTUM_CONFIG = ROOT_DIR / "excerptum.toml"
-FONTS_CONFIG = ROOT_DIR / "fonts.toml"
-
-DEFAULT_UI_LANG = "en"
-DEFAULT_TEST_LANGS = ["ru", "en"]
-DEFAULT_OUTPUT = "specimina/specimina.typ"
+CONFIG_DIR = ROOT_DIR / "configuratio"
+EXCERPTUM_CONFIG = CONFIG_DIR / "excerptum.toml"
+FONTS_CONFIG = CONFIG_DIR / "fonts.toml"
+ORDINATIO_CONFIG = CONFIG_DIR / "ordinatio.toml"
 
 REQUIRED_UI_KEYS = [
     "title",
