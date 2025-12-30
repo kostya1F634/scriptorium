@@ -1,4 +1,4 @@
 {
   "label": "Practical examples",
-  "text": "On 12 Jun 2024 we confirmed order No. 42 and noted that *deadlines* slipped by _two weeks_.\n#linebreak()\nThe final brief includes *_{bold italic}_*, #underline[underlined words] and #strike[revisions], plus symbols: 2×3≈6, 7÷2=3.5, 50% = 1/2, α→β. Contact: support\\@example.com, +1-800-123-4567; invoice total — \\$1,234.56 (15% discount), © ® ™, “quotes”."
+  "text": "We studied α-amylase activity at temperatures 20–85°C and pH 6.5–7.2. Maximum activity achieved at *40.5°C*, Michaelis constant Km = 2.3×10⁻³ mol/L, Vmax≈1.234 μmol/(min·mg). Kinetics described by _k = A·e⁻Eₐ/RT_, where Ea = 45.7±2.3 kJ/mol (R²=0.987). The α→β transition occurred at 1:100 ratio, activity increased 50–75%. Contact: petrov\\@biochem.ru, +7-495-123-45-67. Reference: [1] Smith J. // Biochem. 2024. Vol. 456. P. 123–134. © 2024 ® ™"
 }

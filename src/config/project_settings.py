@@ -29,6 +29,9 @@ REQUIRED_EXCERPTUM_FIELDS = {
         "strikethrough",
     ],
     "sizes": ["label", "small", "normal", "large", "heading"],
+    "kerning": ["label", "text"],
+    "legibility": ["label", "text"],
+    "tracking": ["label", "text"],
     "practical": ["label", "text"],
     "symbols": ["label", "text"],
 }

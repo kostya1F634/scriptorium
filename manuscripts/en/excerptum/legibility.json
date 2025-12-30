@@ -1,0 +1,4 @@
+{
+  "label": "Legibility checks",
+  "text": "Ill ill lll 111 ||| (distinguishability)\n#linebreak()\nO0 o0 (letter O vs zero)\n#linebreak()\nrn m (can look like m)\n#linebreak()\ncl d (can merge)\n#linebreak()\nilililililil (checking l vs i)\n#linebreak()\nimimimimim (narrow-wide)\n#linebreak()\nnonononono (rhythm test)\n#linebreak()\nwiwiwiwiwi (wide-narrow contrast)\n#linebreak()\nbdbdbdbdbd (ascenders)\n#linebreak()\ngpgpgpgpgp (descenders)\n#linebreak()\ncl cl cl cl (can read as d)\n#linebreak()\nrn rn rn rn (can read as m)\n#linebreak()\nvv vv vv vv (can read as w)"
+}

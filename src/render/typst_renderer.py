@@ -55,7 +55,8 @@ class _FontSamples:
         for index, excerptum_name in enumerate(self._excerptum_names):
             sections.extend(self._render_excerptum(excerptum_name))
             if index < len(self._excerptum_names) - 1:
-                sections.append(self._divider())
+                next_name = self._excerptum_names[index + 1]
+                sections.append(self._divider_label(next_name))
 
         function_body = "\n".join(sections)
 
@@ -86,15 +87,28 @@ class _FontSamples:
             return self._styles_section()
         if name == "sizes":
             return self._sizes_section()
+        if name in ("legibility", "tracking"):
+            return self._bilingual_section(name, 10)
         if name == "practical":
-            return self._practical_section()
+            return self._text_section(name, 10, divider=True)
+        if name == "kerning":
+            return self._text_section(name, 10)
         if name == "symbols":
             return self._symbols_section()
         return []
 
-    def _divider(self):
-        return """
-    #line(length: 100%, stroke: 0.5pt + rgb("#ddd"))
+    def _divider_label(self, name):
+        label = self._ui_pack.excerptum(name).label()
+        return f"""
+    #v(0.3em)
+    #table(
+      columns: (1fr, auto, 1fr),
+      align: center + horizon,
+      stroke: 0pt,
+      [#line(length: 100%, stroke: 0.5pt + rgb("#ddd"))],
+      [#pad(x: 0.6em)[#text(size: 8pt, fill: rgb("#999"))[{label}]]],
+      [#line(length: 100%, stroke: 0.5pt + rgb("#ddd"))],
+    )
     #v(0.3em)"""
 
     def _base_section(self):
@@ -151,22 +165,44 @@ class _FontSamples:
     )"""
         ]
 
-    def _practical_section(self):
-        sections = [
-            f"""
-    // {self._ui_pack.excerptum("practical").label()}
-    #text(size: 10pt)["""
-        ]
-        for lang in self._languages:
+    def _text_section(self, name, size, divider=False):
+        sections = [f"\n    // {self._ui_pack.excerptum(name).label()}"]
+        for index, lang in enumerate(self._languages):
             sections.append(
                 f"""
-      {lang.excerptum("practical").value("text")}"""
-            )
-        sections.append(
-            """
+    #text(size: {size}pt)[
+      {lang.excerptum(name).value("text")}
     ]"""
-        )
+            )
+            if divider and index < len(self._languages) - 1:
+                sections.append(
+                    """
+    #linebreak()
+    #line(length: 100%, stroke: (paint: rgb("#cfcfcf"), thickness: 0.5pt, dash: (2pt, 2pt)))
+    #linebreak()"""
+                )
         return sections
+
+    def _bilingual_section(self, name, size):
+        label = self._ui_pack.excerptum(name).label()
+        columns = []
+        for lang in self._languages:
+            columns.append(
+                f"""
+      [#text(size: {size}pt)[{lang.excerptum(name).value("text")}]]"""
+            )
+        if not columns:
+            return []
+        body = ",".join(columns)
+        return [
+            f"""
+    // {label}
+    #table(
+      columns: ({", ".join(["1fr"] * len(columns))}),
+      align: top + left,
+      stroke: 0pt,{body}
+    )"""
+        ]
 
     def _symbols_section(self):
         return [
@@ -198,7 +234,7 @@ class TypstCatalog(CatalogContract):
         self._ui_lang = ui_lang
 
     def typst(self):
-        header = f'''#set page(margin: 1.5cm, numbering: "1")
+        header = f'''#set page(margin: 1.0cm, numbering: "1", width: 297mm, height: 430mm)
 #set text(size: 10pt, lang: "{self._ui_lang}")
 
 // Скрываем заголовки шрифтов, оставляя их для оглавления

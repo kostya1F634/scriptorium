@@ -3,5 +3,6 @@
 # test_langs: languages rendered in samples (one or more).
 # output: Typst output path; PDF is generated next to it.
 ui_lang = "en"
+# test_langs = ["en"]
 test_langs = ["ru", "en"]
 output = "specimina/specimina.typ"

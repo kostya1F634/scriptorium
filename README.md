@@ -58,12 +58,15 @@ excerptum = [
   "base",
   "styles",
   "sizes",
+  "kerning",
+  "legibility",
+  "tracking",
   "practical",
   "symbols",
 ]
 ```
 
-Supported sections: `base`, `styles`, `sizes`, `practical`, `symbols`.
+Supported sections: `base`, `styles`, `sizes`, `kerning`, `legibility`, `tracking`, `practical`, `symbols`.
 
 Each excerptum is stored as a JSON file under `manuscripts/<lang>/excerptum/<excerptum>.json` and must include a `label` plus the fields required by that section (for example `pangram` for `base`, or `bold/italic/...` for `styles`).
 
