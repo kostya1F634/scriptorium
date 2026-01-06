@@ -1,5 +1,8 @@
 .DEFAULT_GOAL := help
 
+sync: ## Install dependencies via uv sync
+	uv sync
+
 compile: ## Generate and compile the catalog
 	uv run scriptorium.py
 
@@ -18,4 +21,4 @@ coverage: ## Run unit tests with coverage
 clean: ## Remove generated files
 	rm -f specimina/specimina.pdf specimina/specimina.typ
 
-.PHONY: compile open help test coverage clean
+.PHONY: sync compile open help test coverage clean

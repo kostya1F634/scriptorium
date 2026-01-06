@@ -16,6 +16,7 @@ The tool creates a PDF catalog of all fonts visible to Typst. Each entry include
 
 - **Typst** - document compilation
 - **uv** - running and managing dependencies
+- **make** - running the helper commands
 - **Default PDF viewer** (optional) - any system PDF app
 
 Verify installation:
@@ -27,6 +28,9 @@ uv --version
 ## ⚡ Quick Start
 
 ```bash
+# Install dependencies
+make sync
+
 # Generate and compile the catalog
 make compile
 
