@@ -19,12 +19,6 @@ The tool creates a PDF catalog of all fonts visible to Typst. Each entry include
 - **make** - running the helper commands
 - **Default PDF viewer** (optional) - any system PDF app
 
-Verify installation:
-```bash
-typst --version
-uv --version
-```
-
 ## ⚡ Quick Start
 
 ```bash
