@@ -6,11 +6,11 @@ excerptum = [
   # Size scale samples for visual hierarchy.
   "sizes",
   # Kerning pairs for spacing consistency.
-  "kerning",
+  # "kerning",
   # Character ambiguity checks.
-  "legibility",
+  # "legibility",
   # Tracking and width extremes.
-  "tracking",
+  # "tracking",
   # Practical text with numbers, punctuation, and contacts.
   "practical",
   # Digits and symbol coverage.

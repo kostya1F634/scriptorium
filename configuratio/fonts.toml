@@ -22,5 +22,5 @@ fonts_exclude = [
 fonts_re_exclude = [
   # "*Italic*",
   # "*Condensed*",
-  "Noto",
+  # "Noto",
 ]
